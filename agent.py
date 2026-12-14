@@ -152,7 +152,6 @@ def wordpress_draft(session,article,primary,topic_id):
  check.raise_for_status()
  if check.json():return 'already exists'
  body=''.join('<p>'+html.escape(p)+'</p>' for p in article['paragraphs'])
- body+='<p><small>Original reporting based on <a href="'+html.escape(primary['url'],quote=True)+'" rel="nofollow noopener noreferrer">'+html.escape(primary['source'])+'</a>.</small></p>'
  categories=session.get(url+'/wp-json/wp/v2/categories',params={'slug':'news'},auth=auth,timeout=25)
  categories.raise_for_status();cats=categories.json()
  payload={'title':article['title'],'excerpt':article['excerpt'],'content':body,'status':'draft','slug':slug,'categories':[cats[0]['id']] if cats else []}
