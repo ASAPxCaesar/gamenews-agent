@@ -5,7 +5,7 @@
 ## What it does
 1. Reads configured RSS feeds (initially PlayStation Blog and Xbox Wire; check feed availability).
 2. Deduplicates by article URL using `data/processed.json`.
-3. Sends the source excerpt to an OpenAI model to produce an original short English news article.
+3. Sends the source excerpt to an Google Gemini model to produce an original short English news article.
 4. Adds a link to the source and sends the article to WordPress as a **draft** through its REST API.
 5. Optionally runs on GitHub Actions every six hours.
 
@@ -25,7 +25,7 @@
 
 ## GitHub Actions setup
 - Create a **private** GitHub repository with these files at its root.
-- Under Settings > Secrets and variables > Actions, create four repository secrets: `OPENAI_API_KEY`, `WORDPRESS_URL`, `WORDPRESS_USERNAME`, `WORDPRESS_APP_PASSWORD`.
+- Under Settings > Secrets and variables > Actions, create four repository secrets: `GEMINI_API_KEY`, `WORDPRESS_URL`, `WORDPRESS_USERNAME`, `WORDPRESS_APP_PASSWORD`.
 - Allow Actions to write repository contents (Settings > Actions > General > Workflow permissions).
 - Start manually via Actions > GameNews RSS to WordPress > Run workflow; scheduled runs follow after that.
 - The workflow is configured to create **drafts only**.
@@ -38,4 +38,4 @@
 - Feeds may change, rate-limit, or disallow reuse. Confirm terms and use original reporting.
 - Deduplication persists in the GitHub workflow by committing `processed.json`; failures or parallel manual runs can still cause duplicates. WordPress-side duplicate checks should be added.
 - GitHub Actions schedules are best-effort and may be delayed. Check usage limits and pricing before running regularly.
-- Model name in `.env.example` is an example and may need updating to a supported model.
+- The configured Gemini model must be available to your account and free-tier access is not guaranteed. Check Google AI Studio quotas and billing before running.
