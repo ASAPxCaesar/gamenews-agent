@@ -31,5 +31,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GameNews-review
-          path: output/gamenews-review.md
-          if-no-files-found: warn
+          path: |
+            output/gamenews-review.md
+            output/run-status.md
+          if-no-files-found: error
