@@ -1,0 +1,160 @@
+{
+  "minimum_score": 65,
+  "sources": [
+    {
+      "name": "IGN",
+      "host": "www.ign.com",
+      "feed": "https://www.ign.com/rss/v2/articles/feed"
+    },
+    {
+      "name": "Eurogamer",
+      "host": "www.eurogamer.net",
+      "feed": "https://www.eurogamer.net/feed/news"
+    },
+    {
+      "name": "GameSpot",
+      "host": "www.gamespot.com",
+      "feed": "https://www.gamespot.com/feeds/game-news/"
+    },
+    {
+      "name": "GamesRadar+",
+      "host": "www.gamesradar.com",
+      "feed": "https://www.gamesradar.com/feeds/articletype/news/"
+    },
+    {
+      "name": "Kotaku",
+      "host": "kotaku.com",
+      "feed": "https://kotaku.com/games/feed"
+    },
+    {
+      "name": "Polygon",
+      "host": "www.polygon.com",
+      "feed": "https://www.polygon.com/rss/gaming/index.xml"
+    },
+    {
+      "name": "PC Gamer",
+      "host": "www.pcgamer.com",
+      "feed": "https://www.pcgamer.com/feeds/articletype/news/"
+    },
+    {
+      "name": "Rock Paper Shotgun",
+      "host": "www.rockpapershotgun.com",
+      "feed": "https://www.rockpapershotgun.com/feed/news"
+    }
+  ],
+  "major_games": [
+    "Grand Theft Auto",
+    "GTA 6",
+    "GTA VI",
+    "Minecraft",
+    "Fortnite",
+    "Call of Duty",
+    "Elden Ring",
+    "The Witcher",
+    "Cyberpunk",
+    "Assassin's Creed",
+    "Resident Evil",
+    "Final Fantasy",
+    "God of War",
+    "The Last of Us",
+    "Spider-Man",
+    "Zelda",
+    "Mario",
+    "Pokemon",
+    "Pokémon",
+    "Halo",
+    "Forza",
+    "Battlefield",
+    "Monster Hunter",
+    "Hollow Knight",
+    "Silksong",
+    "Hades",
+    "Baldur's Gate",
+    "Fallout",
+    "The Elder Scrolls",
+    "Starfield",
+    "Metroid",
+    "Doom",
+    "Destiny",
+    "Counter-Strike"
+  ],
+  "indie_games": [
+    "Stardew Valley",
+    "Hades",
+    "Hades II",
+    "Hollow Knight",
+    "Silksong",
+    "Celeste",
+    "Balatro",
+    "Vampire Survivors",
+    "Dead Cells",
+    "Slay the Spire",
+    "Deltarune",
+    "Undertale",
+    "Cuphead",
+    "Animal Well",
+    "Blue Prince",
+    "Clair Obscur",
+    "Palworld",
+    "Disco Elysium",
+    "Outer Wilds",
+    "Tunic",
+    "Sea of Stars",
+    "Dave the Diver"
+  ],
+  "news_signals": {
+    "release date": 30,
+    "launch date": 30,
+    "launches": 25,
+    "announced": 25,
+    "announcement": 25,
+    "new trailer": 20,
+    "gameplay reveal": 25,
+    "expansion": 25,
+    "major update": 25,
+    "delayed": 30,
+    "delay": 30,
+    "acquisition": 35,
+    "new console": 35,
+    "remake": 20,
+    "sequel": 15,
+    "coming to": 15,
+    "available now": 20,
+    "early access": 20,
+    "review": 5
+  },
+  "weak_signals": [
+    "soundtrack",
+    "behind the scenes",
+    "share of the week",
+    "cosplay",
+    "merchandise",
+    "playlist",
+    "wallpapers",
+    "fan art",
+    "interview",
+    "photo mode"
+  ],
+  "exclude": [
+    "share of the week",
+    "weekly roundup",
+    "giveaway",
+    "sweepstakes",
+    "wallpaper collection",
+    "fan art showcase"
+  ],
+  "pending_sources": [
+    {
+      "name": "VGC",
+      "reason": "RSS endpoint not yet verified"
+    },
+    {
+      "name": "VG247",
+      "reason": "RSS endpoint not yet verified"
+    },
+    {
+      "name": "Destructoid",
+      "reason": "RSS endpoint not yet verified"
+    }
+  ]
+}
