@@ -1,37 +1,48 @@
-name: GameNews Quality Gate
+name: GameNews Automated News
 on:
   workflow_dispatch:
     inputs:
       mode:
+        description: 'rss = selection only; test = Gemini preview; wordpress = create drafts'
+        required: true
         type: choice
-        description: 'rss = free selection test; test = one Gemini draft'
         options:
           - rss
           - test
+          - wordpress
         default: rss
+  schedule:
+    - cron: '23 */6 * * *'
 permissions:
   contents: read
+concurrency:
+  group: gamenews-news
+  cancel-in-progress: false
 jobs:
   news:
+    if: github.event_name != 'schedule' || vars.ENABLE_AUTOMATION == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt
-      - name: Run quality gate
+      - run: python -m pip install -r requirements.txt
+      - name: Run GameNews
         env:
           GEMINI_API_KEY: ${{ secrets.GAMENEWS_API_KEY }}
           GEMINI_MODEL: gemini-3.8-flash
-        run: python agent.py --mode "${{ inputs.mode }}"
-      - name: Save review draft
-        if: inputs.mode == 'test' && success()
+          WORDPRESS_URL: ${{ secrets.WORDPRESS_URL }}
+          WORDPRESS_USERNAME: ${{ secrets.WORDPRESS_USERNAME }}
+          WORDPRESS_APP_PASSWORD: ${{ secrets.WORDPRESS_APP_PASSWORD }}
+          NEWS_MODE: ${{ github.event_name == 'schedule' && 'wordpress' || inputs.mode }}
+        run: python agent.py --mode "$NEWS_MODE"
+      - name: Save previews
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: GameNews-review
-          path: |
-            output/gamenews-review.md
-            output/run-status.md
-          if-no-files-found: error
+          name: GameNews-run-results
+          path: output/*
+          if-no-files-found: ignore
+          retention-days: 7
