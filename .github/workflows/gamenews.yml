@@ -1,10 +1,19 @@
 name: GameNews RSS to WordPress
 on:
   workflow_dispatch:
+    inputs:
+      test_mode:
+        description: 'Choose test: RSS only (free) or one Gemini draft (uses API quota)'
+        required: true
+        type: choice
+        options:
+          - rss
+          - gemini
+        default: rss
   schedule:
     - cron: '17 */6 * * *'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: gamenews-agent
   cancel-in-progress: false
@@ -17,19 +26,20 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - name: Run agent
+      - name: Test RSS feeds (no AI or WordPress)
+        if: github.event_name == 'schedule' || inputs.test_mode == 'rss'
+        run: python agent.py
+      - name: Generate one Gemini test draft (no WordPress)
+        if: github.event_name == 'workflow_dispatch' && inputs.test_mode == 'gemini'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.8-flash
-          WORDPRESS_URL: ${{ secrets.WORDPRESS_URL }}
-          WORDPRESS_USERNAME: ${{ secrets.WORDPRESS_USERNAME }}
-          WORDPRESS_APP_PASSWORD: ${{ secrets.WORDPRESS_APP_PASSWORD }}
-          AUTO_PUBLISH: 'false'
-          MAX_ITEMS: '3'
-        run: python agent.py
-      - name: Commit processed IDs
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/processed.json
-          git diff --cached --quiet || (git commit -m 'Update processed article IDs' && git push)
+        run: python test_gemini.py --test
+      - name: Save test article for download
+        if: github.event_name == 'workflow_dispatch' && inputs.test_mode == 'gemini' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameNews-test-article
+          path: output/test-result.md
+          if-no-files-found: error
+          retention-days: 7
