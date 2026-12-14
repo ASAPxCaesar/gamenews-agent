@@ -1,25 +1,22 @@
-# GameNews Agent - complete replacement package
+# GameNews: stable editorial pipeline, access-safe
 
-This ZIP supersedes **both** the earlier Quality Gate and the subsequent sources update. Do not install the earlier ZIPs first.
+This is a complete replacement for the previous GameNews agent files. The source lists, important-game and indie scoring, duplicate headline filtering, evidence checks, and original writing instructions remain in place.
 
-## Install (existing GitHub repository)
-1. Unzip. Open the `gamenews-complete` folder.
-2. Replace the root files `agent.py`, `editorial.json`, `requirements.txt` and `README.md` in your `gamenews-agent` repository.
-3. Replace `.github/workflows/gamenews.yml` (exact path including leading dot).
-4. Keep your existing `GAMENEWS_API_KEY` repository secret. The workflow maps it to `GEMINI_API_KEY` for Python.
-5. Delete obsolete `test_gemini.py` and old duplicate workflow files if present.
-6. Actions > GameNews Quality Gate > Run workflow > choose `rss` first, then `test`.
-7. For a successful `test`, download the `GameNews-review` artifact and check its claims.
+## What was fixed
+- A 403 from GameSpot or another publisher is treated as an access restriction, never bypassed.
+- The agent continues across **up to 20** qualified stories rather than stopping after three.
+- It may use the publisher's own RSS full-content field only when it contains at least 650 characters. It will **not** fabricate an article from a short RSS excerpt.
+- If no qualifying accessible story exists, the workflow succeeds with a downloadable `run-status.md` explaining that nothing was produced. This is an honest, safe outcome, not a fake article.
+- A genuine Gemini API error still fails visibly, rather than being mistaken for missing news.
+- No WordPress calls or automatic publication.
 
-## Editorial policy
-- Prioritizes major franchises, curated indie titles and major announcements; minimum score 65. If nothing qualifies, it generates nothing.
-- Deduplicates URLs and *similar headlines* across outlets within each run. This is approximate and not a persistent duplicate database.
-- Original GameNews angle: lead with verified news, explain implications only if grounded in the source. No copying of distinctive phrasing, no invented analysis.
-- Every output has source-excerpt evidence. A matching excerpt does **not** guarantee the claim is logically correct, so review remains mandatory.
-- No automatic WordPress posting, no scheduled runs and no copyrighted image reuse.
+## Installation in GitHub
+1. Extract ZIP and open `gamenews-stable`.
+2. Replace `agent.py`, `editorial.json`, `requirements.txt`, and `.github/workflows/gamenews.yml` in your existing repository. Keep the exact `.github` folder path.
+3. Keep your GitHub secret `GAMENEWS_API_KEY` unchanged. The workflow maps it to `GEMINI_API_KEY`.
+4. Remove obsolete `test_gemini.py` and old duplicate workflows if any.
+5. GitHub Actions > GameNews Quality Gate > Run workflow > select `rss`, then `test`.
+6. Download `GameNews-review` artifact. Read `gamenews-review.md` if a draft was generated, or `run-status.md` for the reason nothing was written.
 
-## Source coverage
-Eight feeds configured: IGN, Eurogamer, GameSpot, GamesRadar+, Kotaku, Polygon, PC Gamer, Rock Paper Shotgun. VGC, VG247 and Destructoid remain listed as pending in `editorial.json` until working feeds and reuse conditions are verified. Some publishers block automated article extraction. Failed sources are skipped rather than bypassing restrictions.
-
-## Important limitations
-The model is set to `gemini-3.8-flash`, the identifier that worked in your earlier GitHub run; if Google changes availability, select a model available to your account. RSS URLs may change. The quality score is a heuristic, not proof of popularity or truth. Independent corroboration with official primary sources is not implemented. Review publisher terms and robots.txt before running recurring automated extraction. This is a conservative draft-generation prototype, not a guarantee of 100% accurate news.
+## Editorial limits
+The agent prioritizes major franchises, significant announcements and curated indie games. The draft includes source evidence, but presence of evidence is not a guarantee of factual accuracy. Editorial approval remains required. Respect each publisher's robots.txt, RSS license, and terms before scaling; do not reuse copyrighted images. A 403 cannot be 'fixed' on the publisher's side by this code. If publishers block article retrieval and RSS lacks sufficient text, the correct result is to skip. No automated schedule or WordPress posting is enabled.

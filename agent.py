@@ -64,7 +64,7 @@ def candidates(session):
                 if not host_ok(url, src['host']):
                     continue
                 item = {'url':url,'source':src['name'],'host':src['host'],
-                        'title':clean(e.get('title')),'summary':clean(e.get('summary'))[:1200]}
+                        'title':clean(e.get('title')),'summary':clean(e.get('summary'))[:4000], 'rss_full':clean(' '.join(c.get('value','') for c in e.get('content',[])))[:12000]}
                 if not item['title']:
                     continue
                 item['score'], item['reasons'] = rank(item)
@@ -85,24 +85,37 @@ def candidates(session):
     return deduped
 
 
-def article_text(session, item):
-    response = session.get(item['url'], timeout=25)
-    response.raise_for_status()
-    if not host_ok(response.url,item['host']):
-        raise ValueError('Article redirected to unapproved domain')
-    if 'text/html' not in response.headers.get('content-type','').lower() or len(response.content)>2000000:
-        raise ValueError('Invalid source response')
-    soup = BeautifulSoup(response.text, 'html.parser')
-    for tag in soup.select('script,style,nav,header,footer,aside,form,iframe'):
-        tag.decompose()
-    node = soup.select_one('article') or soup.select_one('main')
-    if node is None:
-        raise ValueError('No readable article')
-    paragraphs = [clean(p.get_text(' ',strip=True)) for p in node.select('p,h2,h3,li')]
-    text = '\n'.join(p for p in paragraphs if len(p)>25)[:16000]
-    if len(text)<500:
-        raise ValueError('Source has too little text')
-    return text
+def source_material(session, item):
+    """Prefer publisher article; fallback ONLY to substantial content provided in RSS.
+
+    A 403 is a refusal, not an invitation to circumvent. Never fabricate text.
+    """
+    try:
+        response = session.get(item['url'], timeout=20, allow_redirects=True)
+        response.raise_for_status()
+        if not host_ok(response.url, item['host']):
+            raise ValueError('Unapproved redirect')
+        if 'text/html' not in response.headers.get('content-type','').lower() or len(response.content)>2_000_000:
+            raise ValueError('Invalid HTML response')
+        soup = BeautifulSoup(response.text, 'html.parser')
+        for tag in soup.select('script,style,nav,header,footer,aside,form,iframe'):
+            tag.decompose()
+        node = soup.select_one('article') or soup.select_one('main')
+        if node is None:
+            raise ValueError('No article/main content')
+        paragraphs = [clean(p.get_text(' ',strip=True)) for p in node.select('p,h2,h3,li')]
+        text = '\n'.join(p for p in paragraphs if len(p)>25)[:16000]
+        if len(text)>=500:
+            return text, 'publisher article'
+        raise ValueError('Article too short')
+    except (requests.RequestException,ValueError) as exc:
+        print('Article unavailable; respecting access restrictions:',item['source'],type(exc).__name__)
+        rss = item.get('rss_full','')
+        # Use publisher-supplied RSS content, not unrelated third-party snippets.
+        if len(rss)>=650:
+            print('Using substantial publisher RSS content instead')
+            return rss, 'publisher RSS content'
+        raise ValueError('Insufficient authorized source text') from exc
 
 
 def generate(session, item, source):
@@ -177,24 +190,35 @@ def main():
         return
     if not shortlist:
         print('No important stories found. Correct behavior: publish nothing.')
+        out=ROOT/'output';out.mkdir(exist_ok=True)
+        (out/'run-status.md').write_text('# GameNews: no qualifying stories\n',encoding='utf-8')
         return
-    for item in shortlist[:3]:
+    output=ROOT/'output'
+    output.mkdir(exist_ok=True)
+    rejected=[]
+    for item in shortlist[:min(len(shortlist),20)]:
         try:
-            source=article_text(s,item)
+            source,source_kind=source_material(s,item)
             draft=validate(generate(s,item,source),source)
-            out=ROOT/'output';out.mkdir(exist_ok=True)
             lines=['# '+draft['title'],'','**Excerpt:** '+draft['excerpt'],'']
             lines.extend([p+'\n' for p in draft['paragraphs']])
             lines.extend(['','**Original source:** '+item['source']+' '+item['url'],
-                          '**Status: REVIEW REQUIRED. Not automatically published.**',
+                          '**Evidence source:** '+source_kind,
+                          '**Status: HUMAN REVIEW REQUIRED. Not automatically published.**',
                           '','## Evidence to review'])
             lines.extend(['- Claim: '+c['claim']+'\n  - Source excerpt: '+c['evidence'] for c in draft['claims']])
-            (out/'gamenews-review.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+            (output/'gamenews-review.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+            (output/'run-status.md').write_text('# GameNews run: draft generated\n\n'+item['title']+'\n',encoding='utf-8')
             print('Draft generated:',item['title'])
             return
-        except (ValueError,RuntimeError,requests.RequestException,KeyError,IndexError,TypeError) as exc:
+        except (ValueError,requests.RequestException,KeyError,IndexError,TypeError) as exc:
+            rejected.append(item['title']+' | '+str(exc))
             print('Story rejected:',item['title'],str(exc))
-    raise SystemExit('No story passed the evidence gate; no article generated')
+        except RuntimeError as exc:
+            # Gemini API outage, invalid model or exhausted quota is not an editorial rejection.
+            raise SystemExit('Gemini configuration/API error: '+str(exc)) from exc
+    (output/'run-status.md').write_text('# GameNews run: no draft\n\nNo sufficiently evidenced and accessible news was available. This is a valid result.\n\n'+'\n'.join('- '+x for x in rejected)+'\n',encoding='utf-8')
+    print('No article passed checks. Completed safely without publishing.')
 
 if __name__=='__main__':
     main()
