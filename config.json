@@ -1,0 +1,18 @@
+{
+  "minimum_score": 65,
+  "max_drafts_per_run": 2,
+  "feeds": [
+    {"name":"IGN","host":"www.ign.com","url":"https://www.ign.com/rss/v2/articles/feed"},
+    {"name":"Eurogamer","host":"www.eurogamer.net","url":"https://www.eurogamer.net/feed/news"},
+    {"name":"GameSpot","host":"www.gamespot.com","url":"https://www.gamespot.com/feeds/game-news/"},
+    {"name":"GamesRadar+","host":"www.gamesradar.com","url":"https://www.gamesradar.com/feeds/articletype/news/"},
+    {"name":"Kotaku","host":"kotaku.com","url":"https://kotaku.com/games/feed"},
+    {"name":"Polygon","host":"www.polygon.com","url":"https://www.polygon.com/rss/gaming/index.xml"},
+    {"name":"PC Gamer","host":"www.pcgamer.com","url":"https://www.pcgamer.com/feeds/articletype/news/"},
+    {"name":"Rock Paper Shotgun","host":"www.rockpapershotgun.com","url":"https://www.rockpapershotgun.com/feed/news"}
+  ],
+  "major_games": ["GTA 6","GTA VI","Grand Theft Auto","Resident Evil","Call of Duty","Battlefield","Elden Ring","The Witcher","Cyberpunk","Minecraft","Fortnite","Zelda","Mario","Pokémon","Pokemon","Metroid","God of War","Final Fantasy","Assassin's Creed","Spider-Man","Forza","Halo","Doom","Monster Hunter","Baldur's Gate","Gears of War","Fable","Tomb Raider","Warhammer"],
+  "indie_games": ["Hollow Knight","Silksong","Hades","Stardew Valley","Balatro","Mewgenics","Slay the Spire","Mina the Hollower","Big Walk","Cairn","Animal Well","Blue Prince","Witchbrook","Celeste","Dead Cells","Deltarune","Tunic","Outer Wilds"],
+  "high_value": ["release date","launch date","announced","announcement","new trailer","gameplay reveal","expansion","major update","delayed","delay","acquisition","remake","sequel","coming to","available now","studio closure"],
+  "exclude": ["share of the week","giveaway","sweepstakes","wallpaper","fan art","cosplay","merchandise","weekly roundup"]
+}
