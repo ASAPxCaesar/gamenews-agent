@@ -1,0 +1,35 @@
+name: GameNews Editorial Test
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Test mode
+        type: choice
+        options:
+          - rss
+          - test
+        default: rss
+permissions:
+  contents: read
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Test agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GAMENEWS_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-flash
+        run: python agent.py --mode "${{ inputs.mode }}"
+      - name: Downloadable draft
+        if: inputs.mode == 'test' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameNews-draft
+          path: output/gamenews-draft.md
+          if-no-files-found: error
