@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'rss = selection only; test = Gemini preview; wordpress = create drafts'
+        description: 'rss: feeds only; test: previews; wordpress: WordPress drafts'
         required: true
         type: choice
         options:
@@ -38,7 +38,7 @@ jobs:
           WORDPRESS_APP_PASSWORD: ${{ secrets.WORDPRESS_APP_PASSWORD }}
           NEWS_MODE: ${{ github.event_name == 'schedule' && 'wordpress' || inputs.mode }}
         run: python agent.py --mode "$NEWS_MODE"
-      - name: Save previews
+      - name: Save previews and run status
         if: always()
         uses: actions/upload-artifact@v4
         with:
