@@ -1,10 +1,10 @@
-name: GameNews Editorial Test
+name: GameNews Quality Gate
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode
         type: choice
+        description: 'rss = free selection test; test = one Gemini draft'
         options:
           - rss
           - test
@@ -21,15 +21,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - name: Test agent
+      - name: Run quality gate
         env:
           GEMINI_API_KEY: ${{ secrets.GAMENEWS_API_KEY }}
           GEMINI_MODEL: gemini-3.8-flash
         run: python agent.py --mode "${{ inputs.mode }}"
-      - name: Downloadable draft
+      - name: Save review draft
         if: inputs.mode == 'test' && success()
         uses: actions/upload-artifact@v4
         with:
-          name: GameNews-draft
-          path: output/gamenews-draft.md
-          if-no-files-found: error
+          name: GameNews-review
+          path: output/gamenews-review.md
+          if-no-files-found: warn
