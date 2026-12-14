@@ -26,7 +26,7 @@ jobs:
           WORDPRESS_APP_PASSWORD: ${{ secrets.WORDPRESS_APP_PASSWORD }}
           AUTO_PUBLISH: 'false'
           MAX_ITEMS: '3'
-        run: python agent.py --run
+        run: python agent.py
       - name: Commit processed IDs
         run: |
           git config user.name 'github-actions[bot]'
