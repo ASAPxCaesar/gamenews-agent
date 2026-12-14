@@ -24,7 +24,7 @@ jobs:
       - name: Test agent
         env:
           GEMINI_API_KEY: ${{ secrets.GAMENEWS_API_KEY }}
-          GEMINI_MODEL: gemini-2.5-flash
+          GEMINI_MODEL: gemini-3.8-flash
         run: python agent.py --mode "${{ inputs.mode }}"
       - name: Downloadable draft
         if: inputs.mode == 'test' && success()
